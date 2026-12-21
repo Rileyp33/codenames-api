@@ -1,14 +1,9 @@
 development:
   adapter: async
-  # url: <%= ENV.fetch("REDIS_URL") { "redis://localhost:6379/1" } %>
 
 test:
-  adapter: async
+  adapter: test
 
+# Postgres LISTEN/NOTIFY, so no Redis add-on is needed.
 production:
-  adapter: redis
-  url: redis://:p9efab8d8f5d7b0758ef39ea5a00e04fb33152acef746b9c403233d45cd02e3cd@ec2-3-230-185-236.compute-1.amazonaws.com:7349/
-  :host: compute-1.amazonaws.com
-  :port: 7349
-  :password: 4f1b40e3de0cdfd723520aa861e857a039b80c5ace5fc94be089b2ee1dbff94219b51a24c6f0af9b3837e9d992509323638a2b9bbf318a89479f1b367a3630cb
-  
+  adapter: postgresql

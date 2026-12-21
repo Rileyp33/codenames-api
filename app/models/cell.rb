@@ -1,10 +1,15 @@
 class Cell < ApplicationRecord
+  COLORS = %w[red-agent blue-agent civilian assassin].freeze
+  STATUSES = %w[up down].freeze
+
   belongs_to :game
   belongs_to :word
 
-  COLORS = ["red-agent", "blue-agent", "civilian", "assassin"]
-  validates :color, presence: true, inclusion: COLORS
+  validates :color, inclusion: COLORS
+  validates :flipped_status, inclusion: STATUSES
   validates :position, presence: true
-  STATUSES = ["up", "down"]
-  validates :flipped_status, presence: true, inclusion: STATUSES
+
+  def as_payload
+    { cell_id: id, word: word.word, color:, position:, flipped_status: }
+  end
 end

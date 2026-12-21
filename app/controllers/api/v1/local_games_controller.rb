@@ -1,44 +1,27 @@
-class Api::V1::LocalGamesController < ApiController
-  skip_before_action :verify_authenticity_token
+class Api::V1::LocalGamesController < ApplicationController
+  rate_limit to: 30, within: 1.minute, only: :create
+
+  rescue_from ActiveRecord::RecordNotFound do
+    render json: { error: "Game not found" }, status: :not_found
+  end
+
+  rescue_from ActiveRecord::RecordInvalid do |error|
+    render json: { error: error.message }, status: :unprocessable_content
+  end
 
   def show
-    if params["codename"] === Game.find(params["id"]).codename 
-      render json: Game.find(params["id"]), serializer: LocalGameShowSerializer
+    game = Game.find(params[:id])
+
+    if game.codename == params[:codename].to_s
+      render json: { game_id: game.id, codename: game.codename, **game.state }
     else
-      render json: {
-        error: "Invalid codename for Game ID: #{params["id"]}"
-      }
+      # The app expects a 200 with an error key here.
+      render json: { error: "Invalid codename for Game ID: #{game.id}" }
     end
   end
 
   def create
-    new_game = Game.create!({ codename: params["local_game"]["codename"] })
-
-    shuffled_words = Word.all.shuffle
-    game_words = shuffled_words[0..24]
-
-    card_counts = [8,9]
-    shuffled_card_counts = card_counts.shuffle
-
-    colors = ["assassin", "civilian", "civilian", "civilian", "civilian", "civilian", "civilian", "civilian"]
-
-    shuffled_card_counts[0].times do
-      colors << "red-agent"
-    end
-
-    shuffled_card_counts[1].times do
-      colors << "blue-agent"
-    end
-
-    shuffled_colors = colors.shuffle
-
-    25.times do |i|
-      Cell.create!({ game_id: new_game.id, word_id: game_words[i].id, color: shuffled_colors[i], position: i, flipped_status: "down" })
-    end
-
-    render json: { 
-      game_id: new_game.id, 
-      codename: new_game.codename 
-    }
+    game = Game.deal!(params[:codename].to_s.strip)
+    render json: { game_id: game.id, codename: game.codename }
   end
 end

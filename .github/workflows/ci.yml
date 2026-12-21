@@ -1,0 +1,52 @@
+name: CI
+on:
+  push:
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/codenames_api_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4.8"
+      - name: Create lockfile
+        if: hashFiles('Gemfile.lock') == ''
+        run: bundle lock --add-platform x86_64-linux
+      - run: bundle install
+      - name: Test
+        run: bin/rails db:migrate db:schema:dump test
+        env:
+          RAILS_ENV: test
+      - name: Two-player smoke test in production mode
+        env:
+          RAILS_ENV: production
+          SECRET_KEY_BASE: ci-only
+          FORCE_SSL: "false"
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/codenames_api_smoke
+          PORT: 3001
+        run: |
+          bin/rails db:create
+          bin/rails db:prepare db:seed
+          bundle exec puma -C config/puma.rb > puma.log 2>&1 &
+          curl --retry 20 --retry-delay 1 --retry-connrefused -fsS http://localhost:3001/up > /dev/null
+          node script/smoke.mjs http://localhost:3001 || { cat puma.log; exit 1; }
+      - name: Commit generated lockfile and schema
+        run: |
+          rm -f puma.log
+          git add Gemfile.lock db/schema.rb
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add generated lockfile and schema"
+          git push
