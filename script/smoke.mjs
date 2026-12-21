@@ -27,7 +27,7 @@ const player = (channels) => new Promise((resolve, reject) => {
     if (event.type === 'welcome') channels.forEach((id) => socket.send(JSON.stringify({ command: 'subscribe', identifier: JSON.stringify(id) })))
     else if (event.type === 'confirm_subscription') { if (++confirmed === channels.length) { clearTimeout(timeout); resolve(client) } }
     else if (event.type === 'reject_subscription') { clearTimeout(timeout); socket.close(); reject(new Error('rejected')) }
-    else if (event.message) waiting.length ? waiting.shift()(event.message) : inbox.push(event.message)
+    else if (!event.type && event.message) waiting.length ? waiting.shift()(event.message) : inbox.push(event.message)
   }
 })
 
