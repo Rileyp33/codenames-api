@@ -16,10 +16,10 @@ jobs:
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/codenames_api_test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4.8"
+          ruby-version: "3.4.13"
       - name: Create lockfile
         if: hashFiles('Gemfile.lock') == ''
         run: bundle lock --add-platform x86_64-linux
