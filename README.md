@@ -19,3 +19,7 @@ Rails 8 JSON API and Action Cable server for the Codenames mobile app.
 
 Heroku with a Postgres add-on. The release phase migrates and loads the word
 list. Live updates use Postgres LISTEN/NOTIFY, so Redis is not needed.
+
+## Web app access
+
+The live web app's address is allowed by default in `lib/web_origins.rb`. Set `WEB_ORIGINS` to a comma-separated list to replace it.
