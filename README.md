@@ -22,4 +22,4 @@ list. Live updates use Postgres LISTEN/NOTIFY, so Redis is not needed.
 
 ## Web app access
 
-Set `WEB_ORIGINS` to the comma-separated addresses that may call the API from a browser.
+The live web app's address is allowed by default in `lib/web_origins.rb`. Set `WEB_ORIGINS` to a comma-separated list to replace it.
