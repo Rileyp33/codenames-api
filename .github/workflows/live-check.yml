@@ -15,3 +15,5 @@ jobs:
           node-version: 22
       - run: curl -fsS -o /dev/null -w 'health %{http_code}\n' https://codenames-rp-api-64d9c79f9cbb.herokuapp.com/up
       - run: node script/smoke.mjs https://codenames-rp-api-64d9c79f9cbb.herokuapp.com
+      - run: pip install playwright && playwright install --with-deps chromium > /dev/null
+      - run: python3 script/web_check.py
