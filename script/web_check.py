@@ -13,16 +13,19 @@ with sync_playwright() as p:
         return g
     def tap(g, text):
         g.get_by_text(text, exact=True).last.click(); g.wait_for_timeout(900)
+    def enter(g, field, text):
+        # Click and type like a person: filling by script hides focus bugs.
+        g.get_by_placeholder(field).last.click(); g.keyboard.type(text)
     def check(ok, what):
         print("ok  " if ok else "FAILED", what)
         if not ok: print(errors); sys.exit(1)
     a = page(1440, 900, "light")
-    tap(a, "New Game"); a.get_by_placeholder("Codename").last.fill("webcheck"); tap(a, "Create Game")
+    tap(a, "New Game"); enter(a, "Codename", "webcheck"); tap(a, "Create Game")
     a.get_by_text("Field Operative").wait_for(timeout=20000); tap(a, "Field Operative"); tap(a, "Join Game")
     a.get_by_text("Codename:  webcheck").wait_for(timeout=20000)
     game = a.url.split("/game/")[1].split("/")[0]; check(True, f"desktop player created game {game}")
     z = page(390, 844, "dark")
-    tap(z, "Join Game"); z.get_by_placeholder("Game ID").fill(game); z.get_by_placeholder("Codename").last.fill("webcheck"); tap(z, "Select Role")
+    tap(z, "Join Game"); enter(z, "Game ID", game); enter(z, "Codename", "webcheck"); tap(z, "Select Role")
     z.get_by_text("Spymaster", exact=True).last.wait_for(timeout=20000); tap(z, "Spymaster"); tap(z, "Join Game")
     z.get_by_text("Codename:  webcheck").wait_for(timeout=20000); check(True, "phone-size player joined")
     z.wait_for_timeout(2500); a.wait_for_timeout(1500)
