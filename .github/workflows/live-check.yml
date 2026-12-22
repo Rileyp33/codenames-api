@@ -1,0 +1,17 @@
+name: Live check
+# Plays full two-player games against production. Push a tag named live-check-* to run it.
+on:
+  push:
+    tags: ["live-check-*"]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: curl -fsS -o /dev/null -w 'health %{http_code}\n' https://codenames-rp-api-64d9c79f9cbb.herokuapp.com/up
+      - run: node script/smoke.mjs https://codenames-rp-api-64d9c79f9cbb.herokuapp.com
