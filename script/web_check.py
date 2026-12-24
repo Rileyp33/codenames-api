@@ -38,4 +38,11 @@ with sync_playwright() as p:
     for word in reds[2:]: flip(word)
     for g, who in ((a, "desktop"), (z, "phone")):
         g.get_by_text("Red team wins!").wait_for(timeout=15000); check(True, f"{who} player sees the win")
+    score = a.get_by_label("Reset score").inner_text(); check("red 1 up" in score.lower(), "the win is on the cup bar")
+    a.wait_for_timeout(1500); a.get_by_text("Next Game", exact=True).last.click()
+    a.wait_for_url(lambda u: f"/game/{game}/" not in u, timeout=15000); following = a.url.split("/game/")[1].split("/")[0]
+    z.wait_for_url(lambda u: f"/game/{following}/" in u, timeout=15000); check(True, f"both players moved to game {following}")
+    late = page(390, 844, "light"); late.goto(f"{SITE}/game/{game}/webcheck/operative")
+    late.get_by_text("Join next game", exact=True).last.click(timeout=20000)
+    late.wait_for_url(lambda u: f"/game/{following}/" in u, timeout=15000); check(True, "a player who missed the move can still join")
     check(not errors, "no browser errors")
