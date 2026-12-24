@@ -15,6 +15,7 @@ class GameChannelTest < ActionCable::Channel::TestCase
   test "a flip is broadcast to the game" do
     subscribe game_id: @game.id, codename: "tiger"
     assert_has_stream "game_#{@game.id}"
+    assert_has_stream "party_#{@game.party_id}"
     cell = @game.cells.find_by(color: "civilian")
     assert_broadcasts("game_#{@game.id}", 1) { perform :receive, cell_id: cell.id }
     assert_equal "up", cell.reload.flipped_status
