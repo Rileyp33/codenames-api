@@ -40,7 +40,7 @@ class LocalGamesTest < ActionDispatch::IntegrationTest
       response.parsed_body["game_id"]
     end
     assert_equal 1, ids.uniq.size
-    assert_broadcasts "party_#{game.party_id}", 2
+    assert_broadcasts "party_#{game.party_id}", 1
 
     get "/api/v1/local_games/#{game.id}", params: { codename: "tiger" }
     assert_equal ids.first, response.parsed_body["next_game_id"]

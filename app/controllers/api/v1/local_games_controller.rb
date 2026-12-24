@@ -33,7 +33,7 @@ class Api::V1::LocalGamesController < ApplicationController
 
   def next_game
     game = @game.next!
-    broadcast_party(next_game_id: game.id)
+    broadcast_party(next_game_id: game.id) if game.previously_new_record?
     render json: { game_id: game.id, codename: game.codename }
   end
 
