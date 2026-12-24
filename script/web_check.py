@@ -39,6 +39,8 @@ with sync_playwright() as p:
     for g, who in ((a, "desktop"), (z, "phone")):
         g.get_by_text("Red team wins!").wait_for(timeout=15000); check(True, f"{who} player sees the win")
     score = a.get_by_label("Reset score").inner_text(); check("red 1 up" in score.lower(), "the win is on the cup bar")
+    a.get_by_text("Reveal All", exact=True).last.click(); a.get_by_text("Hide", exact=True).last.wait_for(timeout=5000)
+    check(z.get_by_text("Reveal All", exact=True).count() > 0, "reveal all works and stays on one screen")
     a.wait_for_timeout(1500); a.get_by_text("Next Game", exact=True).last.click()
     a.wait_for_url(lambda u: f"/game/{game}/" not in u, timeout=15000); following = a.url.split("/game/")[1].split("/")[0]
     z.wait_for_url(lambda u: f"/game/{following}/" in u, timeout=15000); check(True, f"both players moved to game {following}")
