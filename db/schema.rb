@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -31,6 +31,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
     t.string "result"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "party_id"
+    t.string "assassin_team"
+    t.index ["party_id"], name: "index_games_on_party_id"
+  end
+
+  create_table "parties", force: :cascade do |t|
+    t.integer "red_wins", default: 0, null: false
+    t.integer "blue_wins", default: 0, null: false
+    t.integer "red_cups", default: 0, null: false
+    t.integer "blue_cups", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "words", force: :cascade do |t|
@@ -42,4 +54,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
 
   add_foreign_key "cells", "games"
   add_foreign_key "cells", "words"
+  add_foreign_key "games", "parties"
 end

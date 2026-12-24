@@ -54,6 +54,8 @@ class PartyTest < ActiveSupport::TestCase
     @game.update!(party: nil)
     win(@game, "red")
     assert_nil @game.state[:party]
-    assert_equal @game.reload.party_id, @game.next!.party_id
+    following = @game.next!
+    assert_not_nil following.party_id
+    assert_equal following.party_id, @game.reload.party_id
   end
 end
